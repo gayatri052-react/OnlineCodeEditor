@@ -1,0 +1,99 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: radial-gradient(circle at top, #1f2937, #020617);
+  color: white;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  perspective: 1200px;
+}
+
+.sidebar {
+  width: 80px;
+  background: linear-gradient(180deg, #111827, #020617);
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 15px;
+  transform: translateZ(20px);
+}
+
+.sidebar h2 {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.sidebar button {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  margin: 10px 0;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.sidebar button:hover {
+  color: #38bdf8;
+  transform: translateZ(10px);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+}
+
+.topbar {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 15px;
+  background: linear-gradient(90deg, #020617, #111827);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+}
+
+select,
+button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0284c7;
+}
+
+#editor {
+  flex: 1;
+  border-top: 1px solid #1f2937;
+}
+
+#output {
+  height: 150px;
+  background: #020617;
+  border-top: 1px solid #1f2937;
+  padding: 12px;
+  color: #22c55e;
+  font-family: monospace;
+  overflow: auto;
+  box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.8);
+}

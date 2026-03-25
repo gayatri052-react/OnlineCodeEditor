@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at top left,
+            #7f00ff,
+            transparent 40%
+          ),
+          radial-gradient(circle at bottom right, #00c6ff, transparent 40%),
+          linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+      }
+      .navbar {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        height: 65px;
+        padding: 0 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        z-index: 1000;
+      }
+      .logo {
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .nav-links {
+        list-style: none;
+        display: flex;
+      }
+      .nav-links li {
+        margin-left: 25px;
+      }
+      .nav-links a {
+        color: #fff;
+        text-decoration: none;
+        font-size: 15px;
+        transition: 0.3s;
+      }
+      .nav-links a:hover {
+        color: #00e6e6;
+      }
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 80px;
+      }
+      .card {
+        width: 420px;
+        padding: 40px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+          inset 0 0 20px rgba(255, 255, 255, 0.15);
+        transform: perspective(1200px) rotateX(6deg);
+        transition: 0.4s ease;
+        text-align: center;
+      }
+      .card:hover {
+        transform: perspective(1200px) rotateX(0deg) translateY(-6px);
+      }
+      .card h1 {
+        font-size: 26px;
+        margin-bottom: 15px;
+      }
+      .card p {
+        font-size: 14px;
+        margin-top: 10px;
+        opacity: 0.9;
+      }
+      .buttons {
+        margin-top: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 30px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+      .primary {
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        color: #fff;
+        box-shadow: 0 10px 25px rgba(0, 198, 255, 0.6);
+      }
+      .primary:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(0, 198, 255, 0.8);
+      }
+      .secondary {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        color: #fff;
+        box-shadow: 0 10px 25px rgba(46, 204, 113, 0.6);
+      }
+      .secondary:hover {
+        transform: translateY(-4px);
+      }
+      footer {
+        margin-top: 20px;
+        font-size: 13px;
+        opacity: 0.8;
+      }
+      @media (max-width: 600px) {
+        .navbar {
+          padding: 0 25px;
+        }
+        .nav-links li {
+          margin-left: 15px;
+        }
+        .card {
+          width: 90%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">CodeEditor</div>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="editor.html">Editor</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </nav>
+    <section class="hero">
+      <div class="card">
+        <h1>Welcome User 👋</h1>
+        <p>You can start coding or manage your profile</p>
+        <div class="buttons">
+          <button class="btn primary" onclick="goEditor()">
+            Open Code Editor
+          </button>
+          <button class="btn secondary" onclick="logout()">Logout</button>
+        </div>
+        <footer>User Dashboard</footer>
+      </div>
+    </section>
+    <script>
+      window.onload = function () {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          alert("You must login first!");
+          window.location.href = "login.html";
+        }
+      };
+
+      function logout() {
+        localStorage.removeItem("token");
+        alert("Logged out successfully");
+        window.location.href = "login.html";
+      }
+
+      function goEditor() {
+        window.location.href = "editor.html";
+      }
+    </script>
+  </body>
+</html>

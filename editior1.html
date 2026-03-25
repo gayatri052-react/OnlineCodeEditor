@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Modern Professional Web Editor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/emmet-monaco-es@1.0.0/dist/emmet-monaco.min.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        display: flex;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 220px;
+        background: rgba(0, 0, 0, 0.85);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.6);
+      }
+      .file-item {
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .file-item:hover {
+        background: rgba(0, 198, 255, 0.2);
+      }
+      .main-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .navbar {
+        height: 60px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.6);
+        font-weight: bold;
+      }
+      .topbar {
+        display: flex;
+        padding: 10px 20px;
+        gap: 10px;
+        background: rgba(0, 0, 0, 0.6);
+      }
+      select,
+      button {
+        padding: 8px 14px;
+        border-radius: 25px;
+        border: none;
+        background: rgba(0, 0, 0, 0.4);
+        color: #fff;
+        cursor: pointer;
+      }
+      .editor-preview {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+      }
+      #editor {
+        flex: 70%;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .browser-container {
+        flex: 25%;
+        border-radius: 12px;
+        background: #fff;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .browser-top {
+        height: 38px;
+        background: #e0e0e0;
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        gap: 8px;
+        border-bottom: 1px solid #ccc;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .red {
+        background: #ff5f57;
+      }
+      .yellow {
+        background: #ffbd2e;
+      }
+      .green {
+        background: #28c840;
+      }
+      .browser-title {
+        margin-left: 15px;
+        font-size: 13px;
+        color: #333;
+        font-weight: 500;
+      }
+      #preview {
+        width: 100%;
+        flex: 1;
+        border: none;
+      }
+      #output {
+        height: 150px;
+        margin: 10px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.85);
+        padding: 15px;
+        overflow: auto;
+        font-size: larger;
+        white-space: pre-wrap;
+        color: rgb(238, 239, 205);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <h3>Saved Files</h3>
+      <div id="fileList"></div>
+    </div>
+
+    <div class="main-area">
+      <div class="navbar">Modern CodeEditor</div>
+      <div class="topbar">
+        <select id="language">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+        </select>
+        <button onclick="runCode()">Run</button>
+        <button onclick="saveFile()">Save</button>
+        <button onclick="loadFiles()">Refresh</button>
+      </div>
+
+      <div class="editor-preview">
+        <div id="editor"></div>
+        <div class="browser-container">
+          <div class="browser-top">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <div class="browser-title">preview.html</div>
+          </div>
+          <iframe id="preview"></iframe>
+        </div>
+      </div>
+
+      <pre id="output">Output will appear here...</pre>
+    </div>
+
+    <script>
+      require.config({
+        paths: {
+          vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs",
+        },
+      });
+      require(["vs/editor/editor.main"], function () {
+        window.editor = monaco.editor.create(
+          document.getElementById("editor"),
+          {
+            value: "// Start coding...",
+            language: "javascript",
+            theme: "vs-dark",
+            automaticLayout: true,
+          }
+        );
+        emmetMonaco.emmetHTML(editor);
+      });
+
+      document.getElementById("language").addEventListener("change", (e) => {
+        const lang = e.target.value;
+        const map = {
+          javascript: "javascript",
+          python: "python",
+          java: "java",
+          c: "c",
+          cpp: "cpp",
+          html: "html",
+          css: "css",
+        };
+        monaco.editor.setModelLanguage(editor.getModel(), map[lang]);
+      });
+
+      async function runCode() {
+        const code = editor.getValue();
+        const lang = document.getElementById("language").value;
+        const preview = document.getElementById("preview");
+        const output = document.getElementById("output");
+
+        // HTML + CSS Preview
+        if (lang === "html") {
+          preview.srcdoc = code;
+          output.textContent = "Preview Updated!";
+          return;
+        }
+        if (lang === "css") {
+          preview.srcdoc = `<html><head><style>${code}</style></head><body></body></html>`;
+          output.textContent = "Preview Updated!";
+          return;
+        }
+
+        // JavaScript capture console.log
+        if (lang === "javascript") {
+          try {
+            let logs = [];
+            const originalConsole = console.log;
+            console.log = function (...args) {
+              logs.push(args.join(" "));
+            };
+            eval(code);
+            console.log = originalConsole;
+            output.textContent = logs.join("\n") || "Done";
+          } catch (err) {
+            output.textContent = err.message;
+          }
+          return;
+        }
+
+        // Judge0 API for Python, Java, C, C++
+        const languageMap = { python: 71, java: 62, c: 50, cpp: 54 };
+        const language_id = languageMap[lang];
+        if (!language_id) {
+          output.textContent = "Unsupported language";
+          return;
+        }
+
+        output.textContent = "Running " + lang + "...";
+
+        try {
+          const res = await fetch(
+            "https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-RapidAPI-Host": "judge0-ce.p.rapidapi.com",
+                "X-RapidAPI-Key": "YOUR_RAPIDAPI_KEY", // <-- Replace this with your RapidAPI key
+              },
+              body: JSON.stringify({ language_id, source_code: code }),
+            }
+          );
+          const data = await res.json();
+          output.textContent =
+            data.stdout || data.stderr || data.compile_output || "No output";
+        } catch (err) {
+          output.textContent = "Error: " + err.message;
+        }
+      }
+
+      function saveFile() {
+        const name = prompt("Enter file name (with extension, e.g. test.js):");
+        if (!name) return;
+        let files = JSON.parse(localStorage.getItem("files") || "{}");
+        files[name] = editor.getValue();
+        localStorage.setItem("files", JSON.stringify(files));
+        alert("File saved: " + name);
+        loadFiles();
+      }
+
+      function loadFiles() {
+        let files = JSON.parse(localStorage.getItem("files") || "{}");
+        const list = document.getElementById("fileList");
+        list.innerHTML = "";
+        Object.keys(files).forEach((f) => {
+          const div = document.createElement("div");
+          div.className = "file-item";
+          div.textContent = f;
+          div.onclick = () => openFile(f);
+          list.appendChild(div);
+        });
+      }
+
+      function openFile(name) {
+        let files = JSON.parse(localStorage.getItem("files") || "{}");
+        if (files[name]) editor.setValue(files[name]);
+        else document.getElementById("output").textContent = "File not found.";
+      }
+
+      window.onload = loadFiles;
+    </script>
+  </body>
+</html>

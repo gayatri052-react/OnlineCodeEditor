@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Register</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at top left,
+            #7f00ff,
+            transparent 40%
+          ),
+          radial-gradient(circle at bottom right, #00c6ff, transparent 40%),
+          linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+      }
+
+      .hero {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .card {
+        width: 420px;
+        padding: 40px 35px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+          inset 0 0 20px rgba(255, 255, 255, 0.15);
+        transform: perspective(1200px) rotateX(5deg);
+        transition: 0.4s ease;
+        text-align: center;
+      }
+
+      .card:hover {
+        transform: perspective(1200px) rotateX(0deg) translateY(-5px);
+      }
+
+      .card h1 {
+        margin-bottom: 25px;
+        font-size: 26px;
+        letter-spacing: 1px;
+      }
+
+      .card input {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        font-size: 14px;
+      }
+
+      .card input::placeholder {
+        color: #ddd;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 12px;
+        margin-top: 18px;
+        border: none;
+        border-radius: 30px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        color: #fff;
+        box-shadow: 0 10px 25px rgba(0, 198, 255, 0.5);
+      }
+
+      .primary:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(0, 198, 255, 0.7);
+      }
+
+      .card a {
+        text-decoration: none;
+        color: #00e6e6;
+        font-size: 14px;
+      }
+
+      .card a:hover {
+        text-decoration: underline;
+      }
+
+      .card p {
+        font-size: 14px;
+
+        margin-top: 12px;
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="hero">
+      <div class="card">
+        <h1>Register</h1>
+        <input type="text" id="name" placeholder="Full Name" />
+        <input type="email" id="email" placeholder="Email" />
+        <input type="password" id="password" placeholder="Password" />
+        <input
+          type="password"
+          id="confirmPassword"
+          placeholder="Confirm Password"
+        />
+        <button class="btn primary" onclick="register()">Register</button>
+        <p>
+          Already have an account?
+          <a href="login.html">Login</a>
+        </p>
+      </div>
+    </div>
+    <script>
+      async function register() {
+        let username = document.getElementById("name").value;
+        let email = document.getElementById("email").value;
+        let password = document.getElementById("password").value;
+        let confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (!username || !email || !password || !confirmPassword) {
+          alert("Please fill all fields");
+          return;
+        }
+        if (password !== confirmPassword) {
+          alert("Passwords do not match");
+          return;
+        }
+
+        try {
+          const res = await fetch("http://localhost:5000/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, email, password }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            alert(data.message);
+            window.location.href = "login.html";
+          } else {
+            alert(data.message);
+          }
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }
+    </script>
+  </body>
+</html>

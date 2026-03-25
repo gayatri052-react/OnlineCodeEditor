@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pro 3D Code Editor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: white;
+        overflow: hidden;
+        transition: 0.4s;
+      }
+
+      .sidebar {
+        width: 260px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        padding: 20px;
+        overflow: auto;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.5);
+      }
+      .sidebar h3 {
+        margin-top: 0;
+      }
+      .file-item {
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .file-item:hover {
+        background: rgba(0, 255, 255, 0.3);
+        transform: translateX(5px);
+      }
+
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 15px;
+      }
+
+      .topbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      button,
+      select {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        transition: 0.3s;
+      }
+      button:hover,
+      select:hover {
+        background: rgba(0, 255, 255, 0.4);
+        transform: translateY(-3px);
+      }
+
+      .editor-area {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+      }
+      .editor-card {
+        flex: 2;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      }
+      #editor {
+        height: 100%;
+      }
+      .preview-card {
+        flex: 1;
+        border-radius: 20px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      }
+
+      .browser-top {
+        height: 38px;
+        background: linear-gradient(135deg, #f0f0f0, #dcdcdc);
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        gap: 8px;
+        border-bottom: 1px solid #ccc;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.3);
+      }
+      .red {
+        background: #ff5f57;
+      }
+      .yellow {
+        background: #ffbd2e;
+      }
+      .green {
+        background: #28c840;
+      }
+      .browser-title {
+        margin-left: 15px;
+        font-size: 13px;
+        color: #333;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      #preview {
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      #inputBox {
+        height: 60px;
+        margin-top: 10px;
+        border-radius: 10px;
+        padding: 10px;
+        background: #111;
+        color: white;
+        border: none;
+        font-family: monospace;
+      }
+      #output {
+        height: 130px;
+        margin-top: 10px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 15px;
+        overflow: auto;
+        font-family: monospace;
+        box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <h3>📁 Files</h3>
+      <div id="fileList"></div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <select id="language">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+        </select>
+
+        <select id="themeSelect" onchange="changeTheme()">
+          <option value="vs-dark">Dark</option>
+          <option value="vs-light">Light</option>
+          <option value="dracula">Dracula</option>
+          <option value="nightblue">Night Blue</option>
+        </select>
+
+        <button onclick="runCode()">Run</button>
+        <button onclick="newFile()">New</button>
+        <button onclick="saveFile()">Save</button>
+        <button onclick="deleteFile()">Delete</button>
+        <button onclick="loadFiles()">Refresh</button>
+      </div>
+
+      <div class="editor-area">
+        <div class="editor-card"><div id="editor"></div></div>
+        <div class="preview-card">
+          <div class="browser-top">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <div class="browser-title">Live Preview</div>
+          </div>
+          <iframe id="preview"></iframe>
+        </div>
+      </div>
+
+      <textarea id="inputBox" placeholder="Enter input..."></textarea>
+      <div id="output">Output...</div>
+    </div>
+
+    <script>
+      require.config({
+        paths: {
+          vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs",
+        },
+      });
+      let currentFile = null;
+
+      require(["vs/editor/editor.main"], function () {
+        monaco.editor.defineTheme("dracula", {
+          base: "vs-dark",
+          inherit: true,
+          rules: [],
+          colors: {
+            "editor.background": "#282a36",
+            "editor.foreground": "#f8f8f2",
+          },
+        });
+        monaco.editor.defineTheme("nightblue", {
+          base: "vs-dark",
+          inherit: true,
+          rules: [],
+          colors: {
+            "editor.background": "#0a192f",
+            "editor.foreground": "#ccd6f6",
+          },
+        });
+
+        window.editor = monaco.editor.create(
+          document.getElementById("editor"),
+          {
+            value: "// Welcome 🚀",
+            language: "javascript",
+            theme: "vs-dark",
+            automaticLayout: true,
+          }
+        );
+      });
+
+      document.getElementById("language").addEventListener("change", (e) => {
+        monaco.editor.setModelLanguage(editor.getModel(), e.target.value);
+      });
+
+      function changeTheme() {
+        monaco.editor.setTheme(document.getElementById("themeSelect").value);
+      }
+
+      async function runCode() {
+        const code = editor.getValue();
+        const language = document.getElementById("language").value;
+        const input = document.getElementById("inputBox").value;
+        const output = document.getElementById("output");
+        const preview = document.getElementById("preview");
+
+        output.textContent = "";
+        preview.srcdoc = "";
+
+        if (language === "html") {
+          preview.srcdoc = code;
+          output.textContent = "HTML Preview Loaded ✅";
+          return;
+        }
+        if (language === "css") {
+          preview.srcdoc = `<style>${code}</style><h1>CSS Preview</h1>`;
+          output.textContent = "CSS Preview Loaded ✅";
+          return;
+        }
+
+        output.textContent = "Running...";
+
+        try {
+          const response = await fetch("http://localhost:5000/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, language, input }),
+          });
+          const data = await response.json();
+          output.textContent = data.output;
+        } catch (err) {
+          output.textContent = "Error: " + err.message;
+        }
+      }
+
+      function newFile() {
+        editor.setValue("// New File");
+        currentFile = null;
+      }
+
+      async function saveFile() {
+        const filename = prompt("Enter filename:");
+        if (!filename) return;
+        await fetch("http://localhost:5000/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename, code: editor.getValue() }),
+        });
+        alert("File Saved ✅");
+        loadFiles();
+      }
+
+      async function deleteFile() {
+        if (!currentFile) {
+          alert("Select file first");
+          return;
+        }
+        await fetch("http://localhost:5000/delete/" + currentFile, {
+          method: "DELETE",
+        });
+        currentFile = null;
+        editor.setValue("");
+        loadFiles();
+      }
+
+      async function loadFiles() {
+        const res = await fetch("http://localhost:5000/files");
+        const files = await res.json();
+        const list = document.getElementById("fileList");
+        list.innerHTML = "";
+        files.forEach((f) => {
+          const div = document.createElement("div");
+          div.className = "file-item";
+          div.textContent = f;
+          div.onclick = () => openFile(f);
+          list.appendChild(div);
+        });
+      }
+
+      async function openFile(name) {
+        const res = await fetch("http://localhost:5000/files/" + name);
+        const data = await res.json();
+        editor.setValue(data.code);
+        currentFile = name;
+      }
+
+      window.onload = function () {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          alert("Please login first!");
+          window.location.href = "login.html";
+        }
+      };
+
+      window.onload = loadFiles;
+    </script>
+  </body>
+</html>
